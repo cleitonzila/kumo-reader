@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import './theme/tokens.css';
+@import './theme/fonts.css';
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+.kumo-focus:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Quiet motion for waiting states (vocabulary panel); off with reduced motion. */
+@keyframes kumo-drift {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes kumo-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.kumo-drift {
+  animation: kumo-drift 1.6s ease-in-out infinite;
+}
+.kumo-pulse {
+  animation: kumo-pulse 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kumo-drift,
+  .kumo-pulse {
+    animation: none;
+  }
+}

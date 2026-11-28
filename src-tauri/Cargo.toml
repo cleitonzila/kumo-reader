@@ -1,0 +1,44 @@
+[package]
+name = "kumo-app"
+version = "0.1.0"
+description = "Kumo Reader desktop app"
+authors = []
+license = "MIT"
+repository = ""
+edition = "2024"
+rust-version = "1.90"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "kumo_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.6", features = [] }
+
+[dependencies]
+kumo-core = { version = "0.1.0", path = "../crates/kumo-core", features = ["ts"] }
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.12.7", features = [] }
+tauri-plugin-log = "2"
+# serde(other) is only understood by serde; ts-rs still emits the variant name.
+ts-rs = { version = "12.0.1", features = ["no-serde-warnings"] }
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-window-state = "2.5.0"
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-wdio = { version = "1.5.1", optional = true }
+tauri-plugin-wdio-webdriver = { version = "1.5.1", optional = true }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "multipart"] }
+sha2 = "0.11.2"
+
+[dev-dependencies]
+kumo-core = { path = "../crates/kumo-core", features = ["fixtures", "ts"] }
+tempfile = "3.27.0"
+tiny_http = "0.12.0"
+
+[features]
+# Test-only: WebDriver plugins for end-to-end tests.
+e2e = ["dep:tauri-plugin-wdio", "dep:tauri-plugin-wdio-webdriver"]

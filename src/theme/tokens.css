@@ -1,0 +1,67 @@
+/* Design tokens: "Noite". Near-black surfaces, one lime accent, and one color
+   per kind of sentence piece (word, grammar, sound effect, name). The light theme keeps the
+   same structure with darker hues so every color still reads as text. */
+:root,
+[data-theme='light'] {
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --surface-2: #ecebe6;
+  --text: #141417;
+  --text-2: #3a3940;
+  --muted: #5f5e66;
+  --border: #85848c;
+  --hairline: #dddcd5;
+  --accent: #4d6b00;
+  --accent-text: #ffffff;
+  --accent-soft: rgb(77 107 0 / 0.08);
+  --focus: #4d6b00;
+  --danger: #a8251a;
+  --reader-bg: #e6e5df;
+  --overlay: rgb(244 243 239 / 0.92);
+  --kind-word: #4d6b00;
+  --kind-grammar: #3249b8;
+  --kind-sfx: #9a4a00;
+  --kind-name: #a3237a;
+}
+
+[data-theme='dark'] {
+  --bg: #0b0b0d;
+  --surface: #131316;
+  --surface-2: #1c1c21;
+  --text: #f3f2ee;
+  --text-2: #c9c8c2;
+  --muted: #8e8d96;
+  --border: #6e6d76;
+  --hairline: #26262d;
+  --accent: #c6f24e;
+  --accent-text: #0b0b0d;
+  --accent-soft: rgb(198 242 78 / 0.1);
+  --focus: #c6f24e;
+  --danger: #ff8a7a;
+  --reader-bg: #060607;
+  --overlay: rgb(11 11 13 / 0.92);
+  --kind-word: #c6f24e;
+  --kind-grammar: #9db1ff;
+  --kind-sfx: #ffb86b;
+  --kind-name: #f59ad6;
+}
+
+:root {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --font-sans: 'Space Grotesk Variable', system-ui, sans-serif;
+  /* Japanese: a rounded gothic for sentences and words. Bundled, never remote. */
+  --font-ja: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

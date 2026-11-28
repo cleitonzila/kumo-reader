@@ -1,0 +1,64 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Kumo Reader",
+  "version": "0.1.0",
+  "identifier": "com.kumoreader.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Kumo Reader",
+        "width": 1200,
+        "height": 800,
+        "resizable": true,
+        "fullscreen": false,
+        "minWidth": 800,
+        "minHeight": 600,
+        "dragDropEnabled": true,
+        "label": "main"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' kumo: http://kumo.localhost data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost kumo: http://kumo.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg",
+      "appimage",
+      "deb"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "cbz"
+        ],
+        "name": "Comic Book Archive",
+        "description": "Comic Book Archive",
+        "mimeType": "application/vnd.comicbook+zip",
+        "role": "Viewer"
+      }
+    ],
+    "resources": {
+      "../vocab-service/pyproject.toml": "vocab-service/pyproject.toml",
+      "../vocab-service/uv.lock": "vocab-service/uv.lock",
+      "../vocab-service/.python-version": "vocab-service/.python-version",
+      "../vocab-service/src/kumo_vocab/": "vocab-service/src/kumo_vocab/",
+      "../vocab-service/data/": "vocab-service/data/"
+    }
+  }
+}

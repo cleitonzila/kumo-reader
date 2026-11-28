@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+.DS_Store
+src-tauri/target/
+src-tauri/gen/
+*.log
+e2e/.run/
+
+# vocab-service
+vocab-service/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

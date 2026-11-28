@@ -1,0 +1,30 @@
+{
+  "identifier": "com.kumoreader.desktop.e2e",
+  "build": {
+    "beforeBuildCommand": "VITE_E2E=1 pnpm build"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "e2e",
+          "description": "Test-only capability for WebDriver end-to-end runs.",
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "core:default",
+            "core:window:allow-set-fullscreen",
+            "core:window:allow-is-fullscreen",
+            "dialog:allow-open",
+            "core:window:allow-destroy",
+            "core:window:default",
+            "wdio:default",
+            "wdio-webdriver:default"
+          ]
+        }
+      ]
+    }
+  }
+}
