@@ -9,7 +9,7 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
-from kumo_vocab import downloads, server
+from kumo_vocab import server
 
 from conftest import png_bytes
 
@@ -125,10 +125,10 @@ def _complete_models(data_dir):
 def test_offline_mode_once_models_are_complete(tmp_path, monkeypatch):
     for var in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setattr(downloads, "translation_supported", lambda: False)
     server.configure_env(tmp_path)
     assert "HF_HUB_OFFLINE" not in os.environ
     _complete_models(tmp_path)
+    (tmp_path / "models" / "translate.complete").write_text("ok")
     server.configure_env(tmp_path)
     assert os.environ["HF_HUB_OFFLINE"] == "1" and os.environ["TRANSFORMERS_OFFLINE"] == "1"
 
@@ -185,15 +185,6 @@ def test_translation_model_error(tmp_path):
     assert (svc.status.state, svc.status.translation_reason) == ("ready", "model_error")
 
 
-def test_unsupported_platform_reason(tmp_path):
-    from kumo_vocab.translate import UnsupportedPlatform
-
-    _complete_models(tmp_path)
-    svc = server.build(tmp_path, loader=_vocab_ok, translate_loader=_raising(UnsupportedPlatform()))
-    svc.load()
-    assert svc.status.translation_reason == "unsupported_platform"
-
-
 def test_translation_ready_after_vocab(tmp_path):
     from kumo_vocab.translate import FakeTranslator
 
@@ -213,7 +204,6 @@ def test_vocab_failure_marks_translation_unavailable(tmp_path):
 def test_stays_online_until_translation_model_is_complete(tmp_path, monkeypatch):
     for var in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setattr(downloads, "translation_supported", lambda: True)
     _complete_models(tmp_path)
     server.configure_env(tmp_path)
     assert "HF_HUB_OFFLINE" not in os.environ  # PLaMo still has to download

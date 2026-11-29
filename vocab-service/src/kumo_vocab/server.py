@@ -26,7 +26,6 @@ from .gate import PriorityGate
 from .names import NameStore
 from .prefetch import PrefetchQueue
 from .service import Pages, Status
-from .translate import UnsupportedPlatform
 
 log = logging.getLogger("kumo_vocab")
 _NETWORK_HINTS = ("Connection", "Timeout", "LocalEntryNotFound", "OfflineMode", "NameResolution")
@@ -107,8 +106,6 @@ class Service:
         """(what the loader returns, None), or (None, the reason /health reports)."""
         try:
             return loader(self.config), None
-        except UnsupportedPlatform:
-            return None, "unsupported_platform"
         except Exception as e:  # noqa: BLE001 - every failure becomes a reported state
             reason = "offline_first_run" if missing and is_network_error(e) else "model_error"
             log.error("%s loading failed (%s): %s", what, reason, e)

@@ -24,8 +24,9 @@ Sem o uv, o leitor funciona e só o painel fica desligado.
 Aperte `V` para abrir. Cada fala da página aparece dividida em palavras, gramática, onomatopeias e
 nomes, com leitura, significado e nível do JLPT.
 
-- Na primeira vez, o app baixa cerca de 1,4 GB de modelos. Depois disso funciona offline.
-- Em Mac com chip Apple, cada fala também vem traduzida para o inglês, no próprio computador.
+- Na primeira vez, o app baixa os modelos: cerca de 1,4 GB no Mac e 2,3 GB no Linux. Depois disso
+  funciona offline.
+- Cada fala também vem traduzida para o inglês, no próprio computador.
 - Nomes de personagens são detectados pela tradução. Se errar, toque em "Não é nome".
 
 ## Rodar a partir do código

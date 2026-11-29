@@ -15,18 +15,20 @@ DETECTOR_URL = (
     "comictextdetector.pt"
 )
 OCR_MODEL = "kha-white/manga-ocr-base"
-# PLaMo ships its own model code (`trust_remote_code`), so the revision is pinned: the code that
-# runs is the code that was reviewed.
-PLAMO_REPO = "pfnet/plamo-3-translate-0.8b-MLX-4bit"
-PLAMO_REVISION = "1e4243070fec9e40810240f894b60a86c792fc10"
+# PLaMo ships its own model code (`trust_remote_code`), so revisions are pinned: the code that
+# runs is the code that was reviewed. One build per backend: (repo, revision).
+PLAMO_MODELS = {
+    "mlx": ("pfnet/plamo-3-translate-0.8b-MLX-4bit", "1e4243070fec9e40810240f894b60a86c792fc10"),
+    "torch": ("pfnet/plamo-3-translate-0.8b", "c5a33c561bc6a4fbac38c3460bbb384e15c0b231"),
+}
 VOCAB_MARKER = ".complete"
 TRANSLATE_MARKER = "translate.complete"
 DOWNLOAD_TIMEOUT = (10, 60)  # connect, read (seconds without data)
 
 
-def translation_supported() -> bool:
-    """PLaMo runs on MLX, which runs on Apple Silicon only."""
-    return sys.platform == "darwin" and platform.machine() == "arm64"
+def translation_backend() -> str:
+    """MLX on Apple Silicon, PyTorch on the CPU everywhere else."""
+    return "mlx" if sys.platform == "darwin" and platform.machine() == "arm64" else "torch"
 
 
 def _present(data_dir: Path, marker: str) -> bool:
@@ -46,9 +48,7 @@ def translation_model_present(data_dir: Path) -> bool:
 
 
 def all_models_present(data_dir: Path) -> bool:
-    """Every model this machine uses is complete."""
-    translation = not translation_supported() or translation_model_present(data_dir)
-    return vocab_models_present(data_dir) and translation
+    return vocab_models_present(data_dir) and translation_model_present(data_dir)
 
 
 def _http_fetch(url: str, dest: Path, timeout: tuple[int, int]) -> None:
@@ -70,8 +70,13 @@ def _ocr_snapshot() -> None:
 def _plamo_snapshot(dest: Path) -> None:
     from huggingface_hub import snapshot_download
 
+    repo, revision = PLAMO_MODELS[translation_backend()]
     snapshot_download(
-        PLAMO_REPO, revision=PLAMO_REVISION, local_dir=dest, etag_timeout=DOWNLOAD_TIMEOUT[1]
+        repo,
+        revision=revision,
+        local_dir=dest,
+        ignore_patterns=["figures/*"],
+        etag_timeout=DOWNLOAD_TIMEOUT[1],
     )
 
 
@@ -96,7 +101,7 @@ def ensure_vocab_models(
 def ensure_translation_model(
     data_dir: Path, snapshot: Callable[[Path], None] = _plamo_snapshot
 ) -> Path:
-    """The pinned PLaMo model; returns its dir."""
+    """The pinned PLaMo build for this machine's backend; returns its dir."""
     dest = data_dir / "models" / "plamo"
     if not translation_model_present(data_dir):
         dest.mkdir(parents=True, exist_ok=True)

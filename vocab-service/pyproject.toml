@@ -15,9 +15,9 @@ dependencies = [
     "python-multipart>=0.0.34",
     "pillow>=11.3",
     "pydantic>=2",
-    # translation: MLX runs on Apple Silicon only
+    # translation: MLX on Apple Silicon, PyTorch (already here for the OCR) everywhere else
     "mlx-lm>=0.32.2; sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "numba>=0.68; sys_platform == 'darwin' and platform_machine == 'arm64'",  # PLaMo tokenizer
+    "numba>=0.68",  # PLaMo tokenizer
 ]
 
 [project.scripts]

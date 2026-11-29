@@ -29,7 +29,7 @@ Everything the service writes lives under `--data-dir`:
 | `names.db` | character names, one list for every book (kept when the page cache is cleared) |
 | `models/manga-ocr/comictextdetector.pt` | text detector weights (downloaded on first run) |
 | `models/hf/` | Hugging Face cache with `kha-white/manga-ocr-base` (downloaded on first run) |
-| `models/plamo/` | PLaMo 3 Translate 0.8B, MLX 4-bit (Apple Silicon only, downloaded on first run) |
+| `models/plamo/` | PLaMo 3 Translate 0.8B: MLX 4-bit on Apple Silicon, PyTorch elsewhere (downloaded on first run) |
 
 The first run downloads about 500 MB of models; `/health` reports `downloading_models`, then
 `loading`, then `ready`. Without internet on that first run it reports
@@ -38,11 +38,13 @@ The first run downloads about 500 MB of models; `/health` reports `downloading_m
 Device: CUDA if available, then Apple MPS, then CPU; `/health` reports which.
 
 Translation to English has its own state in `/health` (`translation: {state, reason}`): it loads
-after the vocabulary models and never changes their state. On Apple Silicon the first run downloads
-`pfnet/plamo-3-translate-0.8b-MLX-4bit` (about 0.9 GB, pinned revision, since the model runs its own
-code); elsewhere it reports `unavailable` / `unsupported_platform`. Each balloon is translated with
-the two previous balloons as examples and the whole page as context, and the result is cached per
-page. With both models loaded the service peaks at about 1.9 GB.
+after the vocabulary models and never changes their state. The first run downloads one build of
+PLaMo, at a pinned revision since the model runs its own code: on Apple Silicon
+`pfnet/plamo-3-translate-0.8b-MLX-4bit` (about 0.9 GB, run with MLX), elsewhere
+`pfnet/plamo-3-translate-0.8b` (about 1.8 GB, run with PyTorch on the CPU in float32). Each balloon
+is translated with the two previous balloons as examples and the whole page as context, and the
+result is cached per page. With both models loaded the service peaks at about 1.9 GB on Apple
+Silicon; the float32 PyTorch build alone takes about 3.6 GB.
 
 ## API
 

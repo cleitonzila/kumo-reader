@@ -47,3 +47,25 @@ def test_failed_translation_download_leaves_no_marker(tmp_path):
     with pytest.raises(requests.ConnectionError):
         downloads.ensure_translation_model(tmp_path, snapshot=offline)
     assert not downloads.translation_model_present(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("platform_", "machine", "backend"),
+    [("darwin", "arm64", "mlx"), ("linux", "x86_64", "torch"), ("darwin", "x86_64", "torch")],
+)
+def test_translation_backend_is_mlx_only_on_apple_silicon(monkeypatch, platform_, machine, backend):
+    monkeypatch.setattr(downloads.sys, "platform", platform_)
+    monkeypatch.setattr(downloads.platform, "machine", lambda: machine)
+    assert downloads.translation_backend() == backend
+
+
+def test_linux_downloads_the_pytorch_build(tmp_path, monkeypatch):
+    import huggingface_hub
+
+    seen = {}
+    monkeypatch.setattr(downloads, "translation_backend", lambda: "torch")
+    monkeypatch.setattr(
+        huggingface_hub, "snapshot_download", lambda repo, **kw: seen.update(kw, repo=repo)
+    )
+    downloads.ensure_translation_model(tmp_path)
+    assert (seen["repo"], seen["revision"]) == downloads.PLAMO_MODELS["torch"]
