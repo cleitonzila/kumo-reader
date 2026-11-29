@@ -5,7 +5,6 @@ Run with: KUMO_SERVICE_DATA_DIR=<dir> uv run pytest -m slow tests/test_service_r
 """
 
 import os
-import shutil
 import socket
 import subprocess
 import sys
@@ -27,15 +26,6 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-def _stacks(pid: int) -> str:
-    """Where a stuck service is, when py-spy is installed (CI runs this test with it)."""
-    spy = shutil.which("py-spy")
-    if not spy:
-        return "(py-spy not installed)"
-    r = subprocess.run([spy, "dump", "--pid", str(pid)], capture_output=True, text=True)
-    return r.stdout + r.stderr
-
-
 def _health(base: str) -> dict:
     try:
         return requests.get(f"{base}/health", timeout=5).json()
@@ -48,9 +38,14 @@ def test_service_reads_and_translates_a_page_then_exits_with_stdin():
     port = _free_port()
     base = f"http://127.0.0.1:{port}"
     args = ["--data-dir", DATA_DIR, "--port", str(port), "--exit-on-stdin-close"]
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "kumo_vocab.server", *args], stdin=subprocess.PIPE
+    # Every 5 minutes the service prints all its threads' stacks, to show where a stuck run waits.
+    # (py-spy cannot attach on Windows, where the venv's python.exe is a launcher process.)
+    boot = (
+        "import faulthandler, runpy, sys; faulthandler.dump_traceback_later(300, repeat=True); "
+        "sys.argv = ['kumo-vocab', *sys.argv[1:]]; runpy.run_module('kumo_vocab.server', "
+        "run_name='__main__')"
     )
+    proc = subprocess.Popen([sys.executable, "-c", boot, *args], stdin=subprocess.PIPE)
     try:
         end = time.monotonic() + READY_TIMEOUT
         h = {}
@@ -62,8 +57,6 @@ def test_service_reads_and_translates_a_page_then_exits_with_stdin():
             ):
                 break
             time.sleep(5)
-        if h.get("state") != "ready" and proc.poll() is None:
-            print(_stacks(proc.pid))
         assert h.get("state") == "ready", h
         assert h["translation"]["state"] == "ready", h
 

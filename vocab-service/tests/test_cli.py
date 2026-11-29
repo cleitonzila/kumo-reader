@@ -8,7 +8,10 @@ FIX = Path(__file__).parent / "fixtures"
 
 def run(*args):
     return subprocess.run(
-        [sys.executable, "-m", "kumo_vocab.cli", *args], capture_output=True, text=True, timeout=120
+        [sys.executable, "-m", "kumo_vocab.cli", *args],
+        capture_output=True,
+        encoding="utf-8",  # what the CLI writes; the platform default is a legacy code page on Windows
+        timeout=120,
     )
 
 
