@@ -143,6 +143,26 @@ def build(
     return Service(data_dir, config, status, queue, loader, translate_loader, app)
 
 
+def _detach_stdin() -> int:
+    """Moves the app's pipe off fd 0 and returns it; fd 0 becomes the null device.
+
+    On Windows a thread blocked reading a pipe blocks every other call on that pipe, and each
+    native library that loads (numpy, scipy, ...) queries the process's standard input while it
+    initializes: with the watcher reading stdin itself, the model loading never returned.
+    """
+    pipe = os.dup(0)
+    null = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(null, 0)
+    os.close(null)
+    if sys.platform == "win32":
+        import ctypes
+        import msvcrt
+
+        STD_INPUT_HANDLE = -10
+        ctypes.windll.kernel32.SetStdHandle(STD_INPUT_HANDLE, msvcrt.get_osfhandle(0))
+    return pipe
+
+
 def main(argv: list[str] | None = None) -> int:
     # Windows pipes and consoles default to a legacy code page that cannot encode Japanese;
     # the app reads the service's output as UTF-8.
@@ -166,9 +186,11 @@ def main(argv: list[str] | None = None) -> int:
     server = uvicorn.Server(uvicorn.Config(svc.app, host="127.0.0.1", port=port, log_level="info"))
 
     if args.exit_on_stdin_close:
+        pipe = _detach_stdin()
 
         def watch_stdin() -> None:
-            sys.stdin.read()
+            with os.fdopen(pipe, "rb") as f:
+                f.read()
             log.info("stdin closed; shutting down")
             server.should_exit = True
             # uvicorn first waits for open connections and running requests; the service must
