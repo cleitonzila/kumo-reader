@@ -1,5 +1,5 @@
 {
-  "identifier": "com.kumoreader.desktop.e2e",
+  "identifier": "com.mamedanuki.desktop.e2e",
   "build": {
     "beforeBuildCommand": "pnpm build --mode e2e"
   },

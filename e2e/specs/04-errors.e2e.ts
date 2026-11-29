@@ -24,6 +24,6 @@ describe('broken files', () => {
     await expect(alert).toHaveText(expect.stringContaining('parece ser um arquivo RAR (CBR)'))
     await openInApp(fixture('Saga v02.cbz'))
     await waitForPosition('1 / 10')
-    expect(await browser.getTitle()).toBe('Kumo Reader')
+    expect(await browser.getTitle()).toBe('Mamedanuki')
   })
 })

@@ -1,6 +1,6 @@
 # vocab-service
 
-Japanese vocabulary extraction from manga pages for Kumo Reader: balloon detection and OCR
+Japanese vocabulary extraction from manga pages for Mamedanuki: balloon detection and OCR
 (mokuro), tokenization (fugashi + unidic-lite), JMdict lookup (jamdict) and JLPT levels, served
 over HTTP on `127.0.0.1` with a SQLite cache and a background prefetch queue.
 
@@ -118,7 +118,7 @@ free for personal use; commercial use needs registration with Preferred Networks
 
 ## Used by the app
 
-Kumo Reader starts this service itself (`src-tauri/src/vocab/supervisor.rs`): it finds `uv`, runs
+Mamedanuki starts this service itself (`src-tauri/src/vocab/supervisor.rs`): it finds `uv`, runs
 `uv sync --frozen` with the environment in `<app data dir>/vocab/venv`, then
 `uv run --frozen --no-sync kumo-vocab --data-dir <app data dir>/vocab --exit-on-stdin-close`, polls
 `/health`, restarts it once after a crash and stops it when the app quits. The app's Rust side is the

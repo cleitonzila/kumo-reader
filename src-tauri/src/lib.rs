@@ -61,7 +61,13 @@ fn data_dir(app: &tauri::App) -> tauri::Result<std::path::PathBuf> {
             .unwrap_or_else(|| std::env::temp_dir().join("kumo-reader-e2e")))
     }
     #[cfg(not(feature = "e2e"))]
-    app.path().app_data_dir()
+    {
+        let dir = app.path().app_data_dir()?;
+        if let Some(parent) = dir.parent() {
+            state::adopt_old_data_dir(&dir, &parent.join(state::OLD_IDENTIFIER));
+        }
+        Ok(dir)
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

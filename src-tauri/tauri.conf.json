@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Kumo Reader",
-  "version": "0.3.0",
-  "identifier": "com.kumoreader.desktop",
+  "productName": "Mamedanuki",
+  "version": "0.4.0",
+  "identifier": "com.mamedanuki.desktop",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Kumo Reader",
+        "title": "Mamedanuki",
         "width": 1200,
         "height": 800,
         "resizable": true,

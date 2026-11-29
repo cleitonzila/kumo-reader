@@ -1,4 +1,4 @@
-# Kumo Reader
+# Mamedanuki
 
 Leitor de mangá e quadrinhos em CBZ para macOS, Linux e Windows. Para mangá em japonês, mostra as palavras
 de cada fala com leitura e significado.

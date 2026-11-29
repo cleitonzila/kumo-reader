@@ -1,7 +1,7 @@
 [project]
 name = "kumo-vocab"
 version = "0.1.0"
-description = "Japanese vocabulary extraction from manga pages for Kumo Reader"
+description = "Japanese vocabulary extraction from manga pages for Mamedanuki"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "mokuro>=0.2.5",
@@ -53,4 +53,4 @@ known-local-folder = ["conftest"]
 [tool.uv.sources]
 # PyPI has only the sdist of jamdict-data, and its build fails on Windows (it deletes a file it
 # still holds open). This is that sdist built once into a wheel; the lock pins its hash.
-jamdict-data = { url = "https://github.com/cleitonzila/kumo-reader/releases/download/deps-jamdict-data-1.5/jamdict_data-1.5-py3-none-any.whl" }
+jamdict-data = { url = "https://github.com/cleitonzila/mamedanuki/releases/download/deps-jamdict-data-1.5/jamdict_data-1.5-py3-none-any.whl" }

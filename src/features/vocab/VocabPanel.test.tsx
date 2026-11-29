@@ -81,7 +81,7 @@ test('panel explains port_busy', async () => {
   await show(vocabStatus({ state: 'unavailable', reason: 'port_busy' }))
   await waitFor(() => expect(text()).toContain('A porta 8766 está em uso por outro programa'))
   expect(text()).toContain('/data/vocab/vocab-config.json')
-  expect(text()).toContain('reinicie o Kumo Reader')
+  expect(text()).toContain('reinicie o Mamedanuki')
 })
 
 test('retry calls vocabRetry', async () => {

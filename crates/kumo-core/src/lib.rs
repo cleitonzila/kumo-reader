@@ -1,4 +1,4 @@
-//! Domain logic for Kumo Reader: archives, natural ordering, store and progress.
+//! Domain logic for Mamedanuki: archives, natural ordering, store and progress.
 
 pub mod archive;
 pub mod error;

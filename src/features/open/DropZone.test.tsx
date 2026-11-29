@@ -40,7 +40,7 @@ test('shows the cbz-only message for other files', async () => {
   client.classifyPaths.mockResolvedValue('reject')
   await mounted()
   await fire({ type: 'enter', paths: ['/m/notas.pdf'] })
-  expect(screen.getByText('O Kumo Reader abre arquivos .cbz')).toBeInTheDocument()
+  expect(screen.getByText('O Mamedanuki abre arquivos .cbz')).toBeInTheDocument()
 })
 
 test('shows a neutral message when enter carries no paths', async () => {
@@ -108,7 +108,7 @@ test('dropping a pdf only toasts and keeps the screen', async () => {
   expect(client.openPaths).not.toHaveBeenCalled()
   expect(useAppStore.getState().screen.kind).toBe('home')
   expect(useAppStore.getState().toasts.map((t) => t.message)).toEqual([
-    'O Kumo Reader abre arquivos .cbz',
+    'O Mamedanuki abre arquivos .cbz',
   ])
 })
 

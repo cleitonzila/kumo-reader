@@ -42,6 +42,28 @@ pub fn open_store(path: &std::path::Path) -> (Store, Option<StartupNotice>) {
     }
 }
 
+/// Data dir of the app before it was renamed (identifier com.kumoreader.desktop).
+pub const OLD_IDENTIFIER: &str = "com.kumoreader.desktop";
+
+/// Moves the data dir left by the app's old name to `new`, when `new` does not exist yet, so the
+/// library, progress and downloaded models carry over. The Python venv stays behind: its scripts
+/// hold absolute paths to the old dir, and vocab-service rebuilds it from uv's cache.
+pub fn adopt_old_data_dir(new: &std::path::Path, old: &std::path::Path) {
+    if new.exists() || !old.is_dir() {
+        return;
+    }
+    if let Some(parent) = new.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    match std::fs::rename(old, new) {
+        Ok(()) => {
+            log::info!("moved data dir {} to {}", old.display(), new.display());
+            let _ = std::fs::remove_dir_all(new.join("vocab").join("venv"));
+        }
+        Err(e) => log::warn!("cannot move data dir {}: {e}", old.display()),
+    }
+}
+
 impl AppState {
     pub fn new(store: Store, notice: Option<StartupNotice>) -> Self {
         Self {
@@ -92,6 +114,32 @@ mod tests {
         let db = dir.path().join("kumo.db");
         std::fs::write(&db, vec![0x42u8; 4096]).unwrap();
         assert_eq!(open_store(&db).1, Some(StartupNotice::DbRecovered));
+    }
+
+    #[test]
+    fn old_data_dir_moves_to_the_new_one_without_its_venv() {
+        let root = tempfile::TempDir::new().unwrap();
+        let (old, new) = (root.path().join("old"), root.path().join("new"));
+        std::fs::create_dir_all(old.join("vocab").join("venv").join("bin")).unwrap();
+        std::fs::create_dir_all(old.join("vocab").join("models")).unwrap();
+        std::fs::write(old.join("kumo.db"), b"db").unwrap();
+        adopt_old_data_dir(&new, &old);
+        assert!(!old.exists());
+        assert_eq!(std::fs::read(new.join("kumo.db")).unwrap(), b"db");
+        assert!(new.join("vocab").join("models").is_dir());
+        assert!(!new.join("vocab").join("venv").exists());
+    }
+
+    #[test]
+    fn existing_new_data_dir_is_left_alone() {
+        let root = tempfile::TempDir::new().unwrap();
+        let (old, new) = (root.path().join("old"), root.path().join("new"));
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::create_dir_all(&new).unwrap();
+        std::fs::write(new.join("kumo.db"), b"new").unwrap();
+        adopt_old_data_dir(&new, &old);
+        assert!(old.exists());
+        assert_eq!(std::fs::read(new.join("kumo.db")).unwrap(), b"new");
     }
 
     #[test]

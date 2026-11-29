@@ -49,7 +49,7 @@ export const config: WebdriverIO.Config = {
   afterSession() {
     if (process.platform === 'win32') {
       // No pgrep: match the debug binary by image name (a user's installed copy is
-      // "Kumo Reader.exe"), and take its process tree, vocab-service included.
+      // "Mamedanuki.exe"), and take its process tree, vocab-service included.
       const alive = () =>
         spawnSync('tasklist', ['/FI', `IMAGENAME eq ${exe}`, '/NH'])
           .stdout.toString()

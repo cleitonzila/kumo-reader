@@ -42,7 +42,7 @@ jobs:
           tauriScript: pnpm tauri
           args: --bundles ${{ matrix.bundles }}
           tagName: ${{ github.ref_name }}
-          releaseName: Kumo Reader ${{ github.ref_name }}
+          releaseName: Mamedanuki ${{ github.ref_name }}
           releaseBody: |
             macOS (Apple Silicon): `.dmg`. Linux: `.AppImage` or `.deb`. Windows: `-setup.exe`.
             The vocabulary panel needs [uv](https://docs.astral.sh/uv/) installed; see the README.
