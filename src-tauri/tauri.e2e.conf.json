@@ -1,7 +1,7 @@
 {
   "identifier": "com.kumoreader.desktop.e2e",
   "build": {
-    "beforeBuildCommand": "VITE_E2E=1 pnpm build"
+    "beforeBuildCommand": "pnpm build --mode e2e"
   },
   "app": {
     "withGlobalTauri": true,

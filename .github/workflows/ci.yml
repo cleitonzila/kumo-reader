@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-latest]
+        os: [ubuntu-22.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -57,8 +57,28 @@ jobs:
       - run: pnpm e2e:build
       - run: xvfb-run -a pnpm e2e
 
+  e2e-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: astral-sh/setup-uv@v6 # the app starts vocab-service through uv
+      - run: pnpm e2e:build
+      - run: pnpm e2e
+
   vocab-service:
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: vocab-service
@@ -69,3 +89,26 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run pytest -q
+
+  # The service as the app runs it, with every real model: downloads, OCR, translation, shutdown.
+  vocab-service-real:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: vocab-service
+    env:
+      KUMO_SERVICE_DATA_DIR: ${{ github.workspace }}/.service-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/cache@v4
+        with:
+          path: .service-data/models
+          key: service-models-${{ runner.os }}-${{ hashFiles('vocab-service/src/kumo_vocab/downloads.py') }}
+      - run: uv sync --frozen
+      - run: uv run pytest -q -s -m slow tests/test_service_real.py

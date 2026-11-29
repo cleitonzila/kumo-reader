@@ -13,7 +13,7 @@
     "typecheck": "tsc -b --noEmit && tsc -p e2e/tsconfig.json",
     "format": "prettier --write src",
     "format:check": "prettier --check src",
-    "e2e:build": "VITE_E2E=1 tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.e2e.conf.json",
+    "e2e:build": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.e2e.conf.json",
     "e2e": "wdio run e2e/wdio.conf.ts",
     "e2e:perf": "wdio run e2e/wdio.conf.ts --spec e2e/perf/timing.e2e.ts"
   },

@@ -47,7 +47,19 @@ export const config: WebdriverIO.Config = {
   // The app is single-instance: a leftover process from the previous spec would receive the next
   // launch instead. Give it time to exit after the session ends, then terminate it.
   afterSession() {
-    if (process.platform === 'win32') return
+    if (process.platform === 'win32') {
+      // No pgrep: match the debug binary by image name (a user's installed copy is
+      // "Kumo Reader.exe"), and take its process tree, vocab-service included.
+      const alive = () =>
+        spawnSync('tasklist', ['/FI', `IMAGENAME eq ${exe}`, '/NH'])
+          .stdout.toString()
+          .includes(exe)
+      const sleep = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250)
+      for (let i = 0; i < 12 && alive(); i++) sleep()
+      if (alive()) spawnSync('taskkill', ['/F', '/T', '/IM', exe])
+      for (let i = 0; i < 20 && alive(); i++) sleep()
+      return
+    }
     // Match only apps launched with the test fixtures, never a copy the developer has open.
     const pattern = join('e2e', '.run', 'fixtures')
     const alive = () => spawnSync('pgrep', ['-f', pattern]).status === 0

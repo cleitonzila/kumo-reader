@@ -440,6 +440,14 @@ impl RealLauncher {
     fn command(&self) -> Command {
         let mut c = Command::new(&self.uv);
         c.env("UV_PROJECT_ENVIRONMENT", self.data_dir.join("venv"));
+        // A GUI app spawning a console program gets a console window on Windows unless it asks
+        // for none.
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            c.creation_flags(CREATE_NO_WINDOW);
+        }
         c
     }
 }

@@ -16,6 +16,8 @@ jobs:
             bundles: app,dmg
           - os: ubuntu-22.04
             bundles: appimage,deb
+          - os: windows-latest
+            bundles: nsis
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +44,7 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: Kumo Reader ${{ github.ref_name }}
           releaseBody: |
-            macOS (Apple Silicon): `.dmg`. Linux: `.AppImage` or `.deb`.
+            macOS (Apple Silicon): `.dmg`. Linux: `.AppImage` or `.deb`. Windows: `-setup.exe`.
             The vocabulary panel needs [uv](https://docs.astral.sh/uv/) installed; see the README.
           releaseDraft: false
           prerelease: false
