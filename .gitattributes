@@ -1,2 +1,5 @@
 # Prettier, rustfmt and ruff all expect LF; Windows checkouts would otherwise get CRLF.
 * text=auto eol=lf
+
+# Embedded font data, not code: keep it out of GitHub's language stats.
+src/theme/fonts.css linguist-generated

@@ -39,6 +39,9 @@ def configure_env(data_dir: Path) -> None:
     models = data_dir / "models"
     os.environ["XDG_CACHE_HOME"] = str(models)
     os.environ["HF_HOME"] = str(models / "hf")
+    # Plain HTTP downloads instead of hf_xet: on Windows, after an hf_xet download, the loader
+    # thread's next native-library import (numpy, scipy) never returned.
+    os.environ["HF_HUB_DISABLE_XET"] = "1"
     # Going offline with the vocabulary models alone would stop the translation model from ever
     # downloading.
     if all_models_present(data_dir):
@@ -156,11 +159,6 @@ def main(argv: list[str] | None = None) -> int:
     data_dir = args.data_dir.resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
     configure_env(data_dir)
-    # The native libraries load here, on the main thread and before any other thread starts: on
-    # Windows, numpy's first import from the loader thread (through mokuro's cv2) never returned.
-    import cv2  # noqa: F401
-    import numpy  # noqa: F401
-    import torch  # noqa: F401
     import uvicorn
 
     svc = build(data_dir, fake=args.fake)
