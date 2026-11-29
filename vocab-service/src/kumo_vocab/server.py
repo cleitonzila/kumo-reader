@@ -156,7 +156,11 @@ def main(argv: list[str] | None = None) -> int:
     data_dir = args.data_dir.resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
     configure_env(data_dir)
-
+    # The native libraries load here, on the main thread and before any other thread starts: on
+    # Windows, numpy's first import from the loader thread (through mokuro's cv2) never returned.
+    import cv2  # noqa: F401
+    import numpy  # noqa: F401
+    import torch  # noqa: F401
     import uvicorn
 
     svc = build(data_dir, fake=args.fake)
