@@ -47,22 +47,18 @@ test('a book-opened event switches to the reader', async () => {
 test('a recovered database shows a notice', async () => {
   client.startupNotice.mockResolvedValue('DB_RECOVERED')
   render(<App />)
-  expect(await screen.findByRole('status')).toHaveTextContent(
-    'A biblioteca local estava danificada',
-  )
+  expect(await screen.findByRole('status')).toHaveTextContent('The local library was damaged')
 })
 
 test('the home screen is the empty state', async () => {
   render(<App />)
-  expect(
-    await screen.findByText('Arraste um arquivo .cbz ou uma pasta para cá'),
-  ).toBeInTheDocument()
+  expect(await screen.findByText('Drag a .cbz file or a folder here')).toBeInTheDocument()
 })
 
 test('an unavailable database shows a notice', async () => {
   client.startupNotice.mockResolvedValue('DB_UNAVAILABLE')
   render(<App />)
   expect(await screen.findByRole('status')).toHaveTextContent(
-    'Não foi possível abrir a biblioteca local',
+    'The local library could not be opened',
   )
 })

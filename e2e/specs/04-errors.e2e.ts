@@ -10,7 +10,7 @@ describe('broken files', () => {
     await waitForPosition('4 / 10')
     await expect($('[role="img"]')).toHaveAttribute(
       'aria-label',
-      'Não foi possível exibir esta página',
+      'This page could not be displayed',
     )
     await press('ArrowRight')
     await waitForPosition('5 / 10')
@@ -21,7 +21,7 @@ describe('broken files', () => {
     await openInApp(fixture('antigo.cbz'))
     const alert = await $('[role="alert"]')
     await alert.waitForExist()
-    await expect(alert).toHaveText(expect.stringContaining('parece ser um arquivo RAR (CBR)'))
+    await expect(alert).toHaveText(expect.stringContaining('looks like a RAR (CBR) file'))
     await openInApp(fixture('Saga v02.cbz'))
     await waitForPosition('1 / 10')
     expect(await browser.getTitle()).toBe('Mamedanuki')

@@ -3,7 +3,7 @@ import { position, press } from '../helpers'
 
 /** Vocabulary panel against the fake vocab-service (`KUMO_VOCAB_FAKE=1`): real Rust and UI. */
 describe('vocabulary panel', () => {
-  const panel = () => $('aside[aria-label="Vocabulário"]')
+  const panel = () => $('aside[aria-label="Vocabulary"]')
   const count = () => $('[data-testid="vocab-count"]')
   // The fake service puts one balloon, 死んでいる (死ん + で + いる), on every page and
   // translates it as "EN: 死んでいる".
@@ -17,16 +17,14 @@ describe('vocabulary panel', () => {
     // The first run installs the Python environment: allow minutes, not seconds.
     await sentence().waitForExist({ timeout: 180_000 })
     await expect(sentence()).toHaveText(expect.stringContaining('死んでいる'))
-    await expect(count()).toHaveText('3 itens · 0 ocultos')
+    await expect(count()).toHaveText('3 items · 0 hidden')
   })
 
   it('shows the segmented sentence, its pieces and the English translation', async () => {
     await expect($('[data-testid="vocab-word-死ぬ"]')).not.toBeExisting()
     await sentence().click()
     await $('[data-testid="vocab-word-死ぬ"]').waitForExist()
-    await expect($('[data-testid="vocab-word-で"]')).toHaveText(
-      expect.stringContaining('gramática'),
-    )
+    await expect($('[data-testid="vocab-word-で"]')).toHaveText(expect.stringContaining('grammar'))
     await expect(sentence().$$('[data-kind]')).toBeElementsArrayOfSize(3)
     await expect($('[data-testid="vocab-translation"]')).toHaveText(
       expect.stringContaining('EN: 死んでいる'),
@@ -35,30 +33,30 @@ describe('vocabulary panel', () => {
   })
 
   it('filters by JLPT level without asking the service again', async () => {
-    await $('button[aria-label="Ocultar N5"]').click()
-    await expect(count()).toHaveText('2 itens · 1 oculto')
+    await $('button[aria-label="Hide N5"]').click()
+    await expect(count()).toHaveText('2 items · 1 hidden')
     await expect($('[data-testid="vocab-word-死ぬ"]')).not.toBeExisting()
-    await $('button[aria-label="Ocultar N5"]').click()
-    await expect(count()).toHaveText('3 itens · 0 ocultos')
+    await $('button[aria-label="Hide N5"]').click()
+    await expect(count()).toHaveText('3 items · 0 hidden')
   })
 
   it('hides grammar with the kind filter', async () => {
-    await $('button[aria-label="Ocultar gramática"]').click()
-    await expect(count()).toHaveText('2 itens · 1 oculto')
+    await $('button[aria-label="Hide grammar"]').click()
+    await expect(count()).toHaveText('2 items · 1 hidden')
     await expect($('[data-testid="vocab-word-で"]')).not.toBeExisting()
-    await $('button[aria-label="Ocultar gramática"]').click()
-    await expect(count()).toHaveText('3 itens · 0 ocultos')
+    await $('button[aria-label="Hide grammar"]').click()
+    await expect(count()).toHaveText('3 items · 0 hidden')
   })
 
   it('marks a name by hand and removes it again', async () => {
-    await $('button=Marcar nome').click()
-    await $('button[aria-label="Pedaço 1: 死ん"]').click()
-    await $('button[aria-label="Pedaço 2: で"]').click()
-    await $('button=Salvar nome').click()
+    await $('button=Mark name').click()
+    await $('button[aria-label="Piece 1: 死ん"]').click()
+    await $('button[aria-label="Piece 2: で"]').click()
+    await $('button=Save name').click()
     const name = $('[data-testid="vocab-word-死んで"]')
     await name.waitForExist({ timeout: 10_000 })
     await expect($('[data-testid="vocab-word-死ぬ"]')).not.toBeExisting()
-    await name.$('button[aria-label="Remover nome"]').click()
+    await name.$('button[aria-label="Remove name"]').click()
     await $('[data-testid="vocab-word-死ぬ"]').waitForExist({ timeout: 10_000 })
     await expect(name).not.toBeExisting()
   })

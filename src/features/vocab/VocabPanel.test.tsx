@@ -52,26 +52,26 @@ beforeEach(() => {
 })
 
 test.each([
-  [vocabStatus({ state: 'starting' }), 'Preparando o vocabulário'],
-  [vocabStatus({ state: 'installing' }), 'Na primeira vez isso pode levar alguns minutos'],
-  [vocabStatus({ state: 'downloading_models' }), 'Baixando os modelos de leitura'],
-  [vocabStatus({ state: 'loading' }), 'Carregando os modelos'],
-  [vocabStatus({ state: 'unavailable', reason: 'uv_missing' }), 'precisa do uv instalado'],
-  [vocabStatus({ state: 'unavailable', reason: 'offline_first_run' }), 'Conecte-se à internet'],
+  [vocabStatus({ state: 'starting' }), 'Getting the vocabulary ready'],
+  [vocabStatus({ state: 'installing' }), 'The first time, this can take a few minutes'],
+  [vocabStatus({ state: 'downloading_models' }), 'Downloading the reading models'],
+  [vocabStatus({ state: 'loading' }), 'Loading the models'],
+  [vocabStatus({ state: 'unavailable', reason: 'uv_missing' }), 'needs uv installed'],
+  [vocabStatus({ state: 'unavailable', reason: 'offline_first_run' }), 'Connect to the internet'],
   [
     vocabStatus({ state: 'unavailable', reason: 'install_failed' }),
-    'Não foi possível preparar o vocabulário',
+    'The vocabulary could not be set up',
   ],
   [
     vocabStatus({ state: 'unavailable', reason: 'model_error' }),
-    'Não foi possível preparar o vocabulário',
+    'The vocabulary could not be set up',
   ],
-  [vocabStatus({ state: 'unavailable', reason: 'crashed' }), 'O serviço de vocabulário parou'],
+  [vocabStatus({ state: 'unavailable', reason: 'crashed' }), 'The vocabulary service stopped'],
   [
     vocabStatus({ state: 'unavailable', reason: 'unsupported_platform' }),
-    'não funciona neste sistema',
+    'does not work on this system',
   ],
-  [vocabStatus({ state: 'unknown' }), 'Preparando o vocabulário'],
+  [vocabStatus({ state: 'unknown' }), 'Getting the vocabulary ready'],
 ])('state %o shows its message', async (status, copy) => {
   await show(status)
   await waitFor(() => expect(text()).toContain(copy))
@@ -79,14 +79,14 @@ test.each([
 
 test('panel explains port_busy', async () => {
   await show(vocabStatus({ state: 'unavailable', reason: 'port_busy' }))
-  await waitFor(() => expect(text()).toContain('A porta 8766 está em uso por outro programa'))
+  await waitFor(() => expect(text()).toContain('Port 8766 is in use by another program'))
   expect(text()).toContain('/data/vocab/vocab-config.json')
-  expect(text()).toContain('reinicie o Mamedanuki')
+  expect(text()).toContain('restart Mamedanuki')
 })
 
 test('retry calls vocabRetry', async () => {
   await show(vocabStatus({ state: 'unavailable', reason: 'crashed' }))
-  await userEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
   expect(client.vocabRetry).toHaveBeenCalledTimes(1)
 })
 
@@ -100,13 +100,13 @@ test('word item shows reading, meanings and level', async () => {
   expect(item).not.toHaveTextContent('to cease')
   expect(item).toHaveTextContent('N5')
   expect(item.querySelector('[lang="ja"]')).not.toBeNull()
-  expect(screen.getByTestId('vocab-word-ピョロ')).toHaveTextContent('Sem significado no dicionário')
+  expect(screen.getByTestId('vocab-word-ピョロ')).toHaveTextContent('No meaning in the dictionary')
 })
 
 test('counter shows hidden words', async () => {
   await show(ready)
   await sentence('ご飯を食べて死ぬ')
-  expect(screen.getByTestId('vocab-count')).toHaveTextContent('3 itens · 0 ocultos')
+  expect(screen.getByTestId('vocab-count')).toHaveTextContent('3 items · 0 hidden')
 })
 
 test('filter change is instant and does not call the service', async () => {
@@ -114,10 +114,10 @@ test('filter change is instant and does not call the service', async () => {
   await expand('ご飯を食べて死ぬ')
   await screen.findByTestId('vocab-word-死ぬ')
   const calls = client.vocabPage.mock.calls.length
-  await userEvent.click(screen.getByRole('button', { name: 'Ocultar N5' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Hide N5' }))
   expect(screen.queryByTestId('vocab-word-死ぬ')).toBeNull()
-  expect(screen.getByTestId('vocab-count')).toHaveTextContent('2 itens · 1 oculto')
-  expect(screen.getByRole('button', { name: 'Ocultar N5' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByTestId('vocab-count')).toHaveTextContent('2 items · 1 hidden')
+  expect(screen.getByRole('button', { name: 'Hide N5' })).toHaveAttribute('aria-pressed', 'true')
   expect(client.vocabPage.mock.calls.length).toBe(calls)
   expect(client.vocabUpdateUi).toHaveBeenCalledTimes(1)
   expect(client.vocabUpdateUi).toHaveBeenCalledWith({ hideJlptLevels: ['N5'] })
@@ -125,7 +125,7 @@ test('filter change is instant and does not call the service', async () => {
 
 test('a page without text says so', async () => {
   await show(ready, vocabPage([]))
-  await waitFor(() => expect(text()).toContain('Nenhum texto encontrado nesta página'))
+  await waitFor(() => expect(text()).toContain('No text found on this page'))
 })
 
 test('panel shows page error and recovers on next page', async () => {
@@ -133,14 +133,14 @@ test('panel shows page error and recovers on next page', async () => {
   client.vocabPage.mockRejectedValueOnce({ code: 'analysis_failed', message: 'x' })
   client.vocabPage.mockImplementation(async () => PAGE)
   const r = render(<Harness page={1} />)
-  await waitFor(() => expect(text()).toContain('Não foi possível analisar esta página'))
+  await waitFor(() => expect(text()).toContain('This page could not be analyzed'))
   r.rerender(<Harness page={2} />)
   await sentence('ご飯を食べて死ぬ')
 })
 
 test('the resize handle changes and persists the width', async () => {
   await show(ready)
-  const handle = screen.getByRole('separator', { name: 'Largura do painel' })
+  const handle = screen.getByRole('separator', { name: 'Panel width' })
   expect(handle).toHaveAttribute('aria-valuenow', '360')
   fireEvent.keyDown(handle, { key: 'ArrowLeft' })
   expect(handle).toHaveAttribute('aria-valuenow', '376')
@@ -152,7 +152,7 @@ test('the resize handle changes and persists the width', async () => {
 
 test('dragging the handle follows the pointer and saves once, on release', async () => {
   await show(ready)
-  const handle = screen.getByRole('separator', { name: 'Largura do painel' })
+  const handle = screen.getByRole('separator', { name: 'Panel width' })
   fireEvent.pointerDown(handle, { clientX: 500 })
   fireEvent.pointerMove(handle, { clientX: 450 })
   fireEvent.pointerMove(handle, { clientX: 400 })
@@ -192,7 +192,7 @@ test('clicking a sentence shows its words in the order they appear, and hides th
 test('a sentence without words says so', async () => {
   await show(ready)
   await expand('……！？')
-  expect(text()).toContain('Nenhuma palavra nesta fala')
+  expect(text()).toContain('No words in this line')
 })
 
 test('changing page closes the open sentences', async () => {
@@ -230,7 +230,7 @@ test('a word without a level gets an empty stamp', async () => {
   await show(ready)
   await expand('ピョロ')
   const stamp = (await screen.findByTestId('vocab-word-ピョロ')).querySelector('[data-stamp]')!
-  expect(stamp).toHaveAttribute('title', 'Sem nível JLPT')
+  expect(stamp).toHaveAttribute('title', 'No JLPT level')
 })
 
 test('a word whose reading equals its spelling has no furigana', async () => {
@@ -244,11 +244,11 @@ test('a word whose reading equals its spelling has no furigana', async () => {
 
 test('first-run download lists its steps', async () => {
   await show(vocabStatus({ state: 'downloading_models' }))
-  await waitFor(() => expect(text()).toContain('Cerca de 500 MB, só desta vez'))
-  const steps = screen.getByRole('list', { name: 'Etapas da preparação' })
-  expect(steps).toHaveTextContent('Ambiente Python instalado')
-  expect(steps).toHaveTextContent('Modelos de leitura')
-  expect(steps).toHaveTextContent('Carregar os modelos')
+  await waitFor(() => expect(text()).toContain('About 500 MB, only this once'))
+  const steps = screen.getByRole('list', { name: 'Setup steps' })
+  expect(steps).toHaveTextContent('Python environment installed')
+  expect(steps).toHaveTextContent('Reading models')
+  expect(steps).toHaveTextContent('Load the models')
 })
 
 // ---- v2: sentence structure, translation and kind filters ----
@@ -293,28 +293,28 @@ test('shows the English translation of the open sentence', async () => {
   await show(withTranslation('ready'), SEG)
   await expand('家がボンッ!')
   await waitFor(() => expect(text()).toContain('The house went boom!'))
-  expect(text()).toContain('Tradução automática')
+  expect(text()).toContain('Machine translation')
 })
 
 test('says it is translating while the translation is on its way', async () => {
   client.vocabTranslate.mockImplementation(() => new Promise(() => {}))
   await show(withTranslation('ready'), SEG)
   await expand('家がボンッ!')
-  await waitFor(() => expect(text()).toContain('Traduzindo…'))
+  await waitFor(() => expect(text()).toContain('Translating…'))
 })
 
 test('says when translation is unavailable', async () => {
   await show(withTranslation('unavailable'), SEG)
   await expand('家がボンッ!')
-  expect(text()).toContain('Tradução indisponível')
+  expect(text()).toContain('Translation unavailable')
   expect(client.vocabTranslate).not.toHaveBeenCalled()
 })
 
 test('grammar and sound effects show their kind', async () => {
   await show(ready, SEG)
   await expand('家がボンッ!')
-  expect(await screen.findByTestId('vocab-word-が')).toHaveTextContent('gramática')
-  expect(screen.getByTestId('vocab-word-ボンッ')).toHaveTextContent('onomatopeia')
+  expect(await screen.findByTestId('vocab-word-が')).toHaveTextContent('grammar')
+  expect(screen.getByTestId('vocab-word-ボンッ')).toHaveTextContent('sound effect')
   expect(screen.getByTestId('vocab-word-家').querySelector('[data-stamp]')).toHaveTextContent('N5')
 })
 
@@ -322,12 +322,12 @@ test('a kind chip hides that kind at once', async () => {
   await show(ready, SEG)
   await expand('家がボンッ!')
   await screen.findByTestId('vocab-word-が')
-  const chip = screen.getByRole('button', { name: 'Ocultar gramática' })
+  const chip = screen.getByRole('button', { name: 'Hide grammar' })
   await userEvent.click(chip)
   expect(chip).toHaveAttribute('aria-pressed', 'true')
   expect(screen.queryByTestId('vocab-word-が')).toBeNull()
   expect(client.vocabUpdateUi).toHaveBeenCalledWith({ hideKinds: ['grammar'] })
-  expect(screen.getByTestId('vocab-count')).toHaveTextContent('2 itens · 1 oculto')
+  expect(screen.getByTestId('vocab-count')).toHaveTextContent('2 items · 1 hidden')
 })
 
 test('a sentence the translation came back without says unavailable, not translating', async () => {
@@ -338,15 +338,15 @@ test('a sentence the translation came back without says unavailable, not transla
   })
   await show(withTranslation('ready'), SEG)
   await expand('家がボンッ!')
-  await waitFor(() => expect(text()).toContain('Tradução indisponível'))
-  expect(text()).not.toContain('Traduzindo…')
+  await waitFor(() => expect(text()).toContain('Translation unavailable'))
+  expect(text()).not.toContain('Translating…')
 })
 
 test('a failed translation keeps the words and says unavailable', async () => {
   client.vocabTranslate.mockRejectedValue({ code: 'translation_not_ready', message: 'x' })
   await show(withTranslation('ready'), SEG)
   await expand('家がボンッ!')
-  await waitFor(() => expect(text()).toContain('Tradução indisponível'))
+  await waitFor(() => expect(text()).toContain('Translation unavailable'))
   expect(screen.getByTestId('vocab-word-家')).toBeInTheDocument()
 })
 
@@ -364,9 +364,9 @@ test('auto name row shows tag and undo', async () => {
   await show(ready, named('auto'))
   await expand('ふにふらよ')
   const row = await screen.findByTestId('vocab-word-ふにふら')
-  expect(row).toHaveTextContent('detectado')
+  expect(row).toHaveTextContent('detected')
   expect(row).toHaveTextContent('Funifura')
-  await userEvent.click(screen.getByRole('button', { name: 'Não é nome' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Not a name' }))
   expect(client.vocabRemoveName).toHaveBeenCalledWith('ふにふら')
 })
 
@@ -374,8 +374,8 @@ test('user name row offers remove', async () => {
   await show(ready, named('user'))
   await expand('ふにふらよ')
   const row = await screen.findByTestId('vocab-word-ふにふら')
-  expect(row).not.toHaveTextContent('detectado')
-  await userEvent.click(screen.getByRole('button', { name: 'Remover nome' }))
+  expect(row).not.toHaveTextContent('detected')
+  await userEvent.click(screen.getByRole('button', { name: 'Remove name' }))
   expect(client.vocabRemoveName).toHaveBeenCalledWith('ふにふら')
 })
 
@@ -383,8 +383,8 @@ test('tokenizer name has neither', async () => {
   await show(ready, named(null))
   await expand('ふにふらよ')
   const row = await screen.findByTestId('vocab-word-ふにふら')
-  expect(row).not.toHaveTextContent('detectado')
-  expect(screen.queryByRole('button', { name: /^(Não é nome|Remover nome)$/ })).toBeNull()
+  expect(row).not.toHaveTextContent('detected')
+  expect(screen.queryByRole('button', { name: /^(Not a name|Remove name)$/ })).toBeNull()
 })
 
 const PIECES = vocabPage([
@@ -396,29 +396,29 @@ const PIECES = vocabPage([
   ]),
 ])
 
-const piece = (n: number) => screen.getByRole('button', { name: new RegExp(`^Pedaço ${n + 1}:`) })
+const piece = (n: number) => screen.getByRole('button', { name: new RegExp(`^Piece ${n + 1}:`) })
 
 test('marks a name from two segments', async () => {
   await show(ready, PIECES)
   await expand('ふにふらよ')
-  await userEvent.click(await screen.findByRole('button', { name: 'Marcar nome' }))
-  expect(text()).toContain('Toque no primeiro e no último pedaço do nome')
+  await userEvent.click(await screen.findByRole('button', { name: 'Mark name' }))
+  expect(text()).toContain('Tap the first and the last piece of the name')
   await userEvent.click(piece(2))
   await userEvent.click(piece(0))
   expect(piece(1)).toHaveAttribute('aria-pressed', 'true')
-  await userEvent.click(screen.getByRole('button', { name: 'Salvar nome' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Save name' }))
   expect(client.vocabAddName).toHaveBeenCalledWith('ふにふら')
-  expect(screen.queryByRole('button', { name: 'Salvar nome' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Save name' })).toBeNull()
 })
 
 test('save is disabled for a single one-character segment, and Escape cancels', async () => {
   await show(ready, PIECES)
   await expand('ふにふらよ')
-  await userEvent.click(await screen.findByRole('button', { name: 'Marcar nome' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Mark name' }))
   await userEvent.click(piece(1))
   await userEvent.click(piece(1))
-  expect(screen.getByRole('button', { name: 'Salvar nome' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Save name' })).toBeDisabled()
   await userEvent.keyboard('{Escape}')
-  expect(screen.queryByRole('button', { name: 'Salvar nome' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Save name' })).toBeNull()
   expect(client.vocabAddName).not.toHaveBeenCalled()
 })

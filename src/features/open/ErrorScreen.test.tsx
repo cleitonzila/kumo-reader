@@ -26,7 +26,7 @@ const CODES = Object.keys({
 
 test.each(CODES)('%s shows a message, never the raw code', (code) => {
   render(<ErrorScreen error={{ code, looksLikeRar: false, path: '/m/x.cbz' }} />)
-  expect(screen.getByRole('button', { name: 'Voltar à biblioteca' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Back to library' })).toBeInTheDocument()
   expect(document.body.textContent).not.toMatch(/error\.|NOT_|ERROR|PAGE_/)
 })
 
@@ -34,24 +34,24 @@ test('a missing file can be retried; a broken one cannot', () => {
   const { unmount } = render(
     <ErrorScreen error={{ code: 'NOT_FOUND', looksLikeRar: false, path: '/m/x.cbz' }} />,
   )
-  expect(screen.getByText(/Arquivo não encontrado/)).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument()
+  expect(screen.getByText(/File not found/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
   unmount()
   render(<ErrorScreen error={{ code: 'NOT_A_ZIP', looksLikeRar: false, path: '/m/x.cbz' }} />)
-  expect(screen.queryByRole('button', { name: 'Tentar novamente' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
 })
 
 test('a renamed RAR gets the extra sentence', () => {
   render(<ErrorScreen error={{ code: 'NOT_A_ZIP', looksLikeRar: true, path: '/m/antigo.cbz' }} />)
-  expect(screen.getByText(/parece ser um arquivo RAR \(CBR\)/)).toBeInTheDocument()
+  expect(screen.getByText(/looks like a RAR \(CBR\) file/)).toBeInTheDocument()
 })
 
 test('back goes home and retry reopens the file', async () => {
   client.openPaths.mockResolvedValue({ opened: book(), added: 0, ignored: 0 })
   render(<ErrorScreen error={{ code: 'NOT_FOUND', looksLikeRar: false, path: '/m/x.cbz' }} />)
-  await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
   await waitFor(() => expect(useAppStore.getState().screen.kind).toBe('reader'))
   expect(client.openPaths).toHaveBeenCalledWith(['/m/x.cbz'])
-  await userEvent.click(screen.getByRole('button', { name: 'Voltar à biblioteca' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Back to library' }))
   expect(useAppStore.getState().screen.kind).toBe('home')
 })

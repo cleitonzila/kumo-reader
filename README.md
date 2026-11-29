@@ -30,8 +30,6 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 
 Without uv the reader works, and only the panel is off.
 
-The interface is in Brazilian Portuguese for now.
-
 ## Vocabulary panel
 
 Press `V` to open it. Each line on the page is split into words, grammar, sound effects and names,
@@ -40,8 +38,7 @@ each with its reading, meaning and JLPT level.
 - On first use the app downloads its models: about 1.4 GB on a Mac and 2.3 GB on Linux and
   Windows. After that it works offline.
 - Each line also gets an English translation, made on your computer.
-- Character names are detected from the translation. If one is wrong, tap "Não é nome" (not a
-  name).
+- Character names are detected from the translation. If one is wrong, tap "Not a name".
 
 Text recognition, the dictionary and the translation all run locally, so nothing you read leaves
 your machine.

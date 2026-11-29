@@ -12,7 +12,7 @@ describe('after a restart', () => {
     await press('ArrowRight')
     const panel = await $('[data-testid="end-panel"]')
     await panel.waitForExist()
-    await expect(panel).toHaveText(expect.stringContaining('Fim do livro'))
+    await expect(panel).toHaveText(expect.stringContaining('End of book'))
     await panel.$('button').click()
     await $('[data-testid="end-panel"]').waitForExist({ reverse: true })
     // Spec 03 starts from the finished book: closeBook must land before this session ends.

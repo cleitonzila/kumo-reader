@@ -29,15 +29,15 @@ beforeEach(() => {
 
 test('shows the drop instruction and an open button', () => {
   render(<EmptyState />)
-  expect(screen.getByText('Arraste um arquivo .cbz ou uma pasta para cá')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Abrir arquivo…' })).toBeInTheDocument()
+  expect(screen.getByText('Drag a .cbz file or a folder here')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Open file…' })).toBeInTheDocument()
 })
 
 test('the open button uses the native dialog filtered to cbz', async () => {
   dialog.open.mockResolvedValue(['/m/a.cbz'])
   client.openPaths.mockResolvedValue({ opened: book(), added: 0, ignored: 0 })
   render(<EmptyState />)
-  await userEvent.click(screen.getByRole('button', { name: 'Abrir arquivo…' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Open file…' }))
   expect(dialog.open).toHaveBeenCalledWith(DIALOG_OPTS)
   await waitFor(() => expect(client.openPaths).toHaveBeenCalledWith(['/m/a.cbz']))
   expect(useAppStore.getState().screen.kind).toBe('reader')

@@ -29,10 +29,10 @@ async function mounted() {
   await waitFor(() => expect(drag.handler).not.toBeNull())
 }
 
-test('shows "Solte para abrir" with the file name for one cbz', async () => {
+test('shows "Drop to open" with the file name for one cbz', async () => {
   await mounted()
   await fire({ type: 'enter', paths: ['/m/Saga v01.cbz'] })
-  expect(screen.getByText('Solte para abrir')).toBeInTheDocument()
+  expect(screen.getByText('Drop to open')).toBeInTheDocument()
   expect(screen.getByText('Saga v01.cbz')).toBeInTheDocument()
 })
 
@@ -40,13 +40,13 @@ test('shows the cbz-only message for other files', async () => {
   client.classifyPaths.mockResolvedValue('reject')
   await mounted()
   await fire({ type: 'enter', paths: ['/m/notas.pdf'] })
-  expect(screen.getByText('O Mamedanuki abre arquivos .cbz')).toBeInTheDocument()
+  expect(screen.getByText('Mamedanuki opens .cbz files')).toBeInTheDocument()
 })
 
 test('shows a neutral message when enter carries no paths', async () => {
   await mounted()
   await fire({ type: 'enter' })
-  expect(screen.getByText('Solte para abrir ou adicionar')).toBeInTheDocument()
+  expect(screen.getByText('Drop to open or add')).toBeInTheDocument()
 })
 
 test('a classification that resolves after leave does not re-show the overlay', async () => {
@@ -57,14 +57,14 @@ test('a classification that resolves after leave does not re-show the overlay', 
   await fire({ type: 'leave' })
   await act(async () => resolve('open'))
   await entering
-  expect(screen.queryByText('Solte para abrir')).toBeNull()
+  expect(screen.queryByText('Drop to open')).toBeNull()
 })
 
 test('hides after leave', async () => {
   await mounted()
   await fire({ type: 'enter', paths: ['/m/a.cbz'] })
   await fire({ type: 'leave' })
-  expect(screen.queryByText('Solte para abrir')).toBeNull()
+  expect(screen.queryByText('Drop to open')).toBeNull()
 })
 
 test('dropping one cbz opens it in the reader and reports what was ignored', async () => {
@@ -74,20 +74,20 @@ test('dropping one cbz opens it in the reader and reports what was ignored', asy
   await fire({ type: 'enter', paths: ['/m/Saga v01.cbz', '/m/notas.pdf'] })
   await fire({ type: 'drop', paths: ['/m/Saga v01.cbz', '/m/notas.pdf'] })
   expect(client.openPaths).toHaveBeenCalledWith(['/m/Saga v01.cbz', '/m/notas.pdf'])
-  expect(screen.queryByText('Solte para abrir')).toBeNull()
+  expect(screen.queryByText('Drop to open')).toBeNull()
   expect(useAppStore.getState().screen).toEqual({ kind: 'reader', book: opened })
-  expect(useAppStore.getState().toasts.map((t) => t.message)).toEqual(['1 item ignorado'])
+  expect(useAppStore.getState().toasts.map((t) => t.message)).toEqual(['1 item ignored'])
 })
 
 test('a folder says folders come later, on the overlay and on drop', async () => {
   client.classifyPaths.mockResolvedValue('foldersUnsupported')
   await mounted()
   await fire({ type: 'enter', paths: ['/m/Saga'] })
-  expect(screen.getByText('Pastas na biblioteca chegam em breve.')).toBeInTheDocument()
+  expect(screen.getByText('Folders in the library are coming soon.')).toBeInTheDocument()
   await fire({ type: 'drop', paths: ['/m/Saga'] })
   expect(client.openPaths).not.toHaveBeenCalled()
   expect(useAppStore.getState().toasts.map((t) => t.message)).toEqual([
-    'Pastas na biblioteca chegam em breve.',
+    'Folders in the library are coming soon.',
   ])
 })
 
@@ -98,7 +98,7 @@ test('dropping three cbz while reading keeps the reader', async () => {
   await mounted()
   await fire({ type: 'drop', paths: ['/a.cbz', '/b.cbz', '/c.cbz'] })
   expect(useAppStore.getState().screen.kind).toBe('reader')
-  expect(useAppStore.getState().toasts.map((t) => t.message)).toEqual(['3 livros adicionados'])
+  expect(useAppStore.getState().toasts.map((t) => t.message)).toEqual(['3 books added'])
 })
 
 test('dropping a pdf only toasts and keeps the screen', async () => {
@@ -108,7 +108,7 @@ test('dropping a pdf only toasts and keeps the screen', async () => {
   expect(client.openPaths).not.toHaveBeenCalled()
   expect(useAppStore.getState().screen.kind).toBe('home')
   expect(useAppStore.getState().toasts.map((t) => t.message)).toEqual([
-    'O Mamedanuki abre arquivos .cbz',
+    'Mamedanuki opens .cbz files',
   ])
 })
 

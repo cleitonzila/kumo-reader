@@ -57,8 +57,8 @@ test('opens at the resume page', () => {
 test('announces page changes to screen readers', () => {
   render(<Reader book={book()} />)
   press('ArrowRight')
-  expect(screen.getByText('Página 13 de 180')).toBeInTheDocument()
-  expect(screen.getByText('Página 13 de 180').closest('[aria-live]')).toHaveAttribute(
+  expect(screen.getByText('Page 13 of 180')).toBeInTheDocument()
+  expect(screen.getByText('Page 13 of 180').closest('[aria-live]')).toHaveAttribute(
     'aria-live',
     'polite',
   )
@@ -76,9 +76,9 @@ test('past the last page the end panel appears; Enter goes home', async () => {
   useAppStore.getState().showReader(book({ pageCount: 3, resumePage: 3 }))
   render(<Reader book={book({ pageCount: 3, resumePage: 3 })} />)
   press('ArrowRight')
-  expect(screen.getByText('Fim do livro')).toBeInTheDocument()
+  expect(screen.getByText('End of book')).toBeInTheDocument()
   const back = screen.getByTestId('end-panel').querySelector('button')!
-  expect(back).toHaveTextContent('Voltar à biblioteca')
+  expect(back).toHaveTextContent('Back to library')
   expect(document.activeElement).toBe(back)
   await userEvent.keyboard('{Enter}')
   expect(useAppStore.getState().screen.kind).toBe('home')
@@ -87,7 +87,7 @@ test('past the last page the end panel appears; Enter goes home', async () => {
 test('an unreadable page shows a placeholder and reading continues', async () => {
   render(<Reader book={book({ pageCount: 10, resumePage: 4 })} />)
   fireEvent.error(pageImg())
-  expect(await screen.findByText('Não foi possível exibir esta página')).toBeInTheDocument()
+  expect(await screen.findByText('This page could not be displayed')).toBeInTheDocument()
   expect(screen.getByText('004.png')).toBeInTheDocument()
   press('ArrowRight')
   expect(pageImg().src).toBe('kumo://localhost/page/7/fp/5')
@@ -124,17 +124,17 @@ test('leaving the reader exits fullscreen', async () => {
 test('leaving fullscreen through the OS updates the top bar', async () => {
   render(<Reader book={book()} />)
   press('f')
-  expect(await screen.findByRole('button', { name: 'Sair da tela cheia' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Exit full screen' })).toBeInTheDocument()
   win.fullscreen = false
   await act(async () => win.resized!())
-  expect(screen.getByRole('button', { name: 'Tela cheia' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Full screen' })).toBeInTheDocument()
 })
 
 test('clicking a control does not pin the controls; keyboard focus does', () => {
   vi.useFakeTimers()
   render(<Reader book={book()} />)
   const top = screen.getByTestId('reader-top')
-  const btn = screen.getByRole('button', { name: /^Tela cheia/ })
+  const btn = screen.getByRole('button', { name: /^Full screen/ })
   fireEvent.pointerDown(btn)
   act(() => btn.focus())
   act(() => vi.advanceTimersByTime(2500))
@@ -150,7 +150,7 @@ test('Escape closes go-to, then exits fullscreen, then goes home', async () => {
   useAppStore.getState().showReader(book())
   render(<Reader book={book()} />)
   press('g', { ctrlKey: true })
-  expect(screen.getByRole('dialog', { name: 'Ir para a página' })).toBeInTheDocument()
+  expect(screen.getByRole('dialog', { name: 'Go to page' })).toBeInTheDocument()
   press('Escape')
   expect(screen.queryByRole('dialog')).toBeNull()
   press('f')
@@ -164,7 +164,7 @@ test('Escape closes go-to, then exits fullscreen, then goes home', async () => {
 test('go-to dialog jumps to the typed page', async () => {
   render(<Reader book={book()} />)
   press('g', { ctrlKey: true })
-  expect(document.activeElement).toBe(screen.getByLabelText('Número da página'))
+  expect(document.activeElement).toBe(screen.getByLabelText('Page number'))
   await userEvent.keyboard('90{Enter}')
   expect(pageImg().src).toBe('kumo://localhost/page/7/fp/90')
   expect(screen.queryByRole('dialog')).toBeNull()
@@ -184,7 +184,7 @@ test('leaving flushes progress, then closes the book at the current page', async
 
 test('the progress bar is a slider that previews and jumps', () => {
   render(<Reader book={book()} />)
-  const slider = screen.getByRole('slider', { name: 'Progresso de leitura' })
+  const slider = screen.getByRole('slider', { name: 'Reading progress' })
   expect(slider).toHaveAttribute('min', '1')
   expect(slider).toHaveAttribute('max', '180')
   expect(slider).toHaveValue('12')
@@ -197,7 +197,7 @@ test('the progress bar is a slider that previews and jumps', () => {
 
 test('changing the fit is remembered for the book', async () => {
   render(<Reader book={book()} />)
-  await userEvent.click(screen.getByRole('button', { name: /^Ajuste/ }))
+  await userEvent.click(screen.getByRole('button', { name: /^Fit/ }))
   expect(client.setBookSettings).toHaveBeenCalledWith(7, { fit: 'width' })
 })
 
@@ -217,11 +217,11 @@ test('rtl swaps the arrow keys', () => {
 test('top bar buttons have accessible names', () => {
   render(<Reader book={book()} />)
   for (const name of [
-    /^Voltar à biblioteca/,
-    /^Ajuste/,
-    /^Sentido de leitura/,
-    /^Tela cheia/,
-    /^Vocabulário \(V\)/,
+    /^Back to library/,
+    /^Fit/,
+    /^Reading direction/,
+    /^Full screen/,
+    /^Vocabulary \(V\)/,
   ]) {
     expect(screen.getByRole('button', { name })).toBeInTheDocument()
   }
@@ -250,7 +250,7 @@ test('a page change resets zoom to the fit', () => {
   expect(screen.getByTestId('page-view').dataset.zoom).toBe('1')
 })
 
-const panel = () => screen.queryByRole('complementary', { name: 'Vocabulário' })
+const panel = () => screen.queryByRole('complementary', { name: 'Vocabulary' })
 
 test('V opens and closes the panel and persists it', async () => {
   render(<Reader book={book()} />)
@@ -259,8 +259,8 @@ test('V opens and closes the panel and persists it', async () => {
   press('v')
   expect(panel()).not.toBeNull()
   expect(client.vocabUpdateUi).toHaveBeenLastCalledWith({ panelOpen: true })
-  const button = screen.getByRole('button', { name: 'Vocabulário (V)' })
-  expect(button).toHaveTextContent('Vocabulário')
+  const button = screen.getByRole('button', { name: 'Vocabulary (V)' })
+  expect(button).toHaveTextContent('Vocabulary')
   expect(button).toHaveAttribute('aria-pressed', 'true')
   press('v')
   expect(panel()).toBeNull()
@@ -294,15 +294,15 @@ test('keys a vocab widget uses do not reach the reader', async () => {
   client.vocabGetUi.mockResolvedValueOnce(vocabUi({ panelOpen: true }))
   client.vocabPage.mockResolvedValue(vocabPage([balloon('b0', 'ふら', [token('ふ'), token('ら')])]))
   render(<Reader book={book()} />)
-  const handle = await screen.findByRole('separator', { name: 'Largura do painel' })
+  const handle = await screen.findByRole('separator', { name: 'Panel width' })
   fireEvent.keyDown(handle, { key: 'ArrowLeft' })
   expect(screen.getByText('12 / 180')).toBeInTheDocument()
   expect(client.vocabUpdateUi).toHaveBeenLastCalledWith({ panelWidth: expect.any(Number) })
 
   await userEvent.click(await screen.findByRole('button', { name: /^ふら/ }))
-  await userEvent.click(await screen.findByRole('button', { name: 'Marcar nome' }))
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Salvar nome' }), { key: 'Escape' })
-  expect(screen.queryByRole('button', { name: 'Salvar nome' })).toBeNull()
+  await userEvent.click(await screen.findByRole('button', { name: 'Mark name' }))
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Save name' }), { key: 'Escape' })
+  expect(screen.queryByRole('button', { name: 'Save name' })).toBeNull()
   await act(async () => {})
   expect(useAppStore.getState().screen.kind).toBe('reader')
 })

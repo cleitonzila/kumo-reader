@@ -4,7 +4,7 @@ import { t } from '../../i18n'
 
 type Props = { page: number; pageCount: number; onGo(page: number): void; onClose(): void }
 
-/** "Ir para a página". Escape is handled by the reader's key map. */
+/** "Go to page". Escape is handled by the reader's key map. */
 export function GoToPage({ page, pageCount, onGo, onClose }: Props) {
   const [value, setValue] = useState(String(page))
   return (
