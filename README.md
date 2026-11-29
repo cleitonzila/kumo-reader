@@ -1,58 +1,66 @@
 # Mamedanuki
 
-Leitor de mangá e quadrinhos em CBZ para macOS, Linux e Windows. Para mangá em japonês, mostra as palavras
-de cada fala com leitura e significado.
+A CBZ manga and comics reader for macOS, Linux and Windows. For manga in Japanese, it shows the
+words of every line of dialogue with their reading and meaning.
+
+The name comes from the mamedanuki (豆狸), a small tanuki from Japanese folklore.
 
 ## Download
 
-Na página de [Releases](../../releases):
+From the [Releases](../../releases) page:
 
-- macOS (chip Apple, M1 ou mais novo): baixe o `.dmg`. O app não é assinado, então na primeira
-  vez abra com o botão direito > Abrir.
-- Linux: baixe o `.AppImage` (rode `chmod +x` antes de abrir) ou o `.deb`.
-- Windows 10 ou 11: baixe o `-setup.exe`. O app não é assinado, então o Windows avisa que protegeu
-  o computador; clique em "Mais informações" > "Executar assim mesmo".
+- macOS (Apple silicon, M1 or newer): download the `.dmg`. The app is not signed, so the first
+  time, open it with right-click > Open.
+- Linux: download the `.AppImage` (run `chmod +x` on it first) or the `.deb`.
+- Windows 10 or 11: download the `-setup.exe`. The app is not signed, so Windows says it protected
+  your PC; click "More info" > "Run anyway".
 
-O painel de vocabulário precisa do [uv](https://docs.astral.sh/uv/getting-started/installation/).
-No macOS e no Linux:
+The vocabulary panel needs [uv](https://docs.astral.sh/uv/getting-started/installation/). On macOS
+and Linux:
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-No Windows, pelo PowerShell:
+On Windows, in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-Sem o uv, o leitor funciona e só o painel fica desligado.
+Without uv the reader works, and only the panel is off.
 
-## Painel de vocabulário
+The interface is in Brazilian Portuguese for now.
 
-Aperte `V` para abrir. Cada fala da página aparece dividida em palavras, gramática, onomatopeias e
-nomes, com leitura, significado e nível do JLPT.
+## Vocabulary panel
 
-- Na primeira vez, o app baixa os modelos: cerca de 1,4 GB no Mac e 2,3 GB no Linux e no Windows.
-  Depois disso funciona offline.
-- Cada fala também vem traduzida para o inglês, no próprio computador.
-- Nomes de personagens são detectados pela tradução. Se errar, toque em "Não é nome".
+Press `V` to open it. Each line on the page is split into words, grammar, sound effects and names,
+each with its reading, meaning and JLPT level.
 
-## Rodar a partir do código
+- On first use the app downloads its models: about 1.4 GB on a Mac and 2.3 GB on Linux and
+  Windows. After that it works offline.
+- Each line also gets an English translation, made on your computer.
+- Character names are detected from the translation. If one is wrong, tap "Não é nome" (not a
+  name).
 
-Precisa de Rust, Node.js LTS e pnpm 10. No macOS, também das Xcode Command Line Tools. No Linux,
-de `libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf`.
+Text recognition, the dictionary and the translation all run locally, so nothing you read leaves
+your machine.
+
+## Build from source
+
+You need Rust, Node.js LTS and pnpm 10. On macOS, also the Xcode Command Line Tools. On Linux,
+`libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf`.
 
 ```sh
 pnpm install
-pnpm tauri dev      # abre o app
-pnpm tauri build    # gera o instalador
+pnpm tauri dev      # runs the app
+pnpm tauri build    # builds the installer
 ```
 
-Testes: `cargo test --workspace`, `pnpm test --run` e, em `vocab-service/`, `uv run pytest`.
+Tests: `cargo test --workspace`, `pnpm test --run` and, in `vocab-service/`, `uv run pytest`.
 
-## Licença do modelo de tradução
+## Translation model license
 
-Built with PLaMo. O modelo PLaMo 3 Translate 0.8B é da Preferred Networks e segue a
+Built with PLaMo. PLaMo 3 Translate 0.8B is made by Preferred Networks and released under the
 [PLaMo Community License](https://huggingface.co/pfnet/plamo-3-translate-0.8b-MLX-4bit/blob/main/LICENSE):
-uso pessoal gratuito, uso comercial só com registro.
+free for personal use; commercial use requires registration.
