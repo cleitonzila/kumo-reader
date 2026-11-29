@@ -14,6 +14,10 @@ from .pipeline import analyze_page
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows pipes and consoles default to a legacy code page that cannot encode Japanese;
+    # the app reads the service's output as UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(prog="kumo-vocab-analyze")
     ap.add_argument("image", type=Path)
     ap.add_argument("--direction", choices=get_args(Direction), default="rtl")

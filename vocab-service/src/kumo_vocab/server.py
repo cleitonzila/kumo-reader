@@ -141,6 +141,10 @@ def build(
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows pipes and consoles default to a legacy code page that cannot encode Japanese;
+    # the app reads the service's output as UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(prog="kumo-vocab")
     ap.add_argument("--data-dir", type=Path, required=True)
     ap.add_argument("--port", type=int)

@@ -5,6 +5,7 @@ Run with: KUMO_SERVICE_DATA_DIR=<dir> uv run pytest -m slow tests/test_service_r
 """
 
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -17,13 +18,22 @@ import requests
 pytestmark = pytest.mark.slow
 DATA_DIR = os.environ.get("KUMO_SERVICE_DATA_DIR")
 FIX = Path(__file__).parent / "fixtures"
-READY_TIMEOUT = 40 * 60  # first run: downloads, then model loading
+READY_TIMEOUT = 20 * 60  # first run: downloads, then model loading
 
 
 def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
+
+
+def _stacks(pid: int) -> str:
+    """Where a stuck service is, when py-spy is installed (CI runs this test with it)."""
+    spy = shutil.which("py-spy")
+    if not spy:
+        return "(py-spy not installed)"
+    r = subprocess.run([spy, "dump", "--pid", str(pid)], capture_output=True, text=True)
+    return r.stdout + r.stderr
 
 
 def _health(base: str) -> dict:
@@ -52,6 +62,8 @@ def test_service_reads_and_translates_a_page_then_exits_with_stdin():
             ):
                 break
             time.sleep(5)
+        if h.get("state") != "ready" and proc.poll() is None:
+            print(_stacks(proc.pid))
         assert h.get("state") == "ready", h
         assert h["translation"]["state"] == "ready", h
 

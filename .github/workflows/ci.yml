@@ -111,4 +111,4 @@ jobs:
           path: .service-data/models
           key: service-models-${{ runner.os }}-${{ hashFiles('vocab-service/src/kumo_vocab/downloads.py') }}
       - run: uv sync --frozen
-      - run: uv run pytest -q -s -m slow tests/test_service_real.py
+      - run: uv run --with py-spy pytest -q -s -m slow tests/test_service_real.py
