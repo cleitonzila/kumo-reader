@@ -49,3 +49,8 @@ ignore = ["E501"]  # line length is the formatter's job
 
 [tool.ruff.lint.isort]
 known-local-folder = ["conftest"]
+
+[tool.uv.sources]
+# PyPI has only the sdist of jamdict-data, and its build fails on Windows (it deletes a file it
+# still holds open). This is that sdist built once into a wheel; the lock pins its hash.
+jamdict-data = { url = "https://github.com/cleitonzila/kumo-reader/releases/download/deps-jamdict-data-1.5/jamdict_data-1.5-py3-none-any.whl" }

@@ -387,8 +387,10 @@ sdist = { url = "https://files.pythonhosted.org/packages/1c/20/98bcf088707850f0c
 [[package]]
 name = "jamdict-data"
 version = "1.5"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/97/a5/075928aed2b3b70459fc1db396397dfa6714d266c143c51af9b648551a4e/jamdict_data-1.5.tar.gz", hash = "sha256:a4247dd9bb3148ab17c1b32fc56d7a7f1c35293b0d6ff2838c811f896d13f415", size = 53940912, upload-time = "2021-04-17T09:02:19.842Z" }
+source = { url = "https://github.com/cleitonzila/kumo-reader/releases/download/deps-jamdict-data-1.5/jamdict_data-1.5-py3-none-any.whl" }
+wheels = [
+    { url = "https://github.com/cleitonzila/kumo-reader/releases/download/deps-jamdict-data-1.5/jamdict_data-1.5-py3-none-any.whl", hash = "sha256:a7e11972764a49c0bc9ddc755f80340e8e3bb27db811b9927f6d62ae96820ee6" },
+]
 
 [[package]]
 name = "jinja2"
@@ -434,7 +436,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.165" },
     { name = "fugashi", specifier = ">=1.5" },
     { name = "jamdict", specifier = ">=0.1a11" },
-    { name = "jamdict-data", specifier = ">=1.5" },
+    { name = "jamdict-data", url = "https://github.com/cleitonzila/kumo-reader/releases/download/deps-jamdict-data-1.5/jamdict_data-1.5-py3-none-any.whl" },
     { name = "manga-ocr", specifier = ">=0.1.16" },
     { name = "mlx-lm", marker = "platform_machine == 'arm64' and sys_platform == 'darwin'", specifier = ">=0.32.2" },
     { name = "mokuro", specifier = ">=0.2.5" },
